@@ -1,0 +1,33 @@
+[
+  {
+    "title": "Accounts payable analyst",
+    "review_score": 0,
+    "level": "limited cues",
+    "evidence": [],
+    "disclaimer": "Rule-based preview only; not a fraud determination."
+  },
+  {
+    "title": "URGENT!!! Earn extra \u2014 no experience needed",
+    "review_score": 100,
+    "level": "elevated review",
+    "evidence": [
+      [
+        "promotional / advance-payment language",
+        8
+      ],
+      [
+        "very short description",
+        115
+      ],
+      [
+        "company profile absent",
+        1
+      ],
+      [
+        "repeated exclamation marks",
+        4
+      ]
+    ],
+    "disclaimer": "Rule-based preview only; not a fraud determination."
+  }
+]

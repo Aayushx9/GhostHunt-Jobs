@@ -1,0 +1,15 @@
+{
+  "roc_auc": 0.9863415313587637,
+  "average_precision": 0.8707090880180113,
+  "behavioral_roc_auc": 0.971001445511356,
+  "behavioral_average_precision": 0.7607897461319313,
+  "n_train": 14304,
+  "n_test": 3576,
+  "scale_pos_weight": 19.64069264069264,
+  "rows_loaded": 17880,
+  "positive_fraction": 0.04843400447427293,
+  "feature_count": 20,
+  "dataset_source": "https://raw.githubusercontent.com/Erfaniaa/fake-job-posting-detection/master/dataset.csv",
+  "model": "TF-IDF (300 terms, unigrams/bigrams) + 20 behavioral features + XGBoost",
+  "scope": "retrained here; corpus labels and source selection limit generalization"
+}
