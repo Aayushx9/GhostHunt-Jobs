@@ -1,20 +1,28 @@
-# GhostHunt — Job Posting Review
+![GhostHunt — investigative job-posting review](assets/readme/ghosthunt-banner.svg)
 
-> **Project website: [GhostHunt on GitHub Pages](https://aayushx9.github.io/GhostHunt-Jobs/)** — verified live (HTTP 200; title matched on 2026-12-12).  
-> Repository: [Aayushx9/GhostHunt-Jobs](https://github.com/Aayushx9/GhostHunt-Jobs)
+# GhostHunt · Job Posting Review
 
-GhostHunt combines job-posting text features with 20 behavioral and structural signals, then fits an XGBoost classifier to flag postings for human review. It addresses the challenge of triaging suspicious job listings while making the evidence and model scope visible.
+> **Live project site:** [aayushx9.github.io/GhostHunt-Jobs](https://aayushx9.github.io/GhostHunt-Jobs/) · **Repository:** [Aayushx9/GhostHunt-Jobs](https://github.com/Aayushx9/GhostHunt-Jobs)
 
-![GhostHunt Gradio app after scoring a custom job-posting input](assets/screenshots/interactive-demo.png)
+GhostHunt combines job-posting text with behavioral and structural fields to prioritize listings for human review. Its score is a screening signal—not a fraud determination.
 
-## Features and workflow
+![GhostHunt app with a user-submitted posting and model review output](assets/screenshots/interactive-demo.png)
 
-- Text normalization and TF-IDF representation of posting content.
-- Structural signals for salary, company profile, logo, screening questions, work arrangement, and other posting fields.
-- Combined and behavior-only XGBoost paths, holdout evaluation, rule-based review cues, and optional SHAP explanation for behavioral features.
-- Gradio UI for pasted postings or structured fields, with model probability and supporting signals.
+## Model workflow
 
-The UI downloads EMSCAD from the upstream source at app startup and fits the classifier in memory. No external dataset or model file is needed in the repository; first launch needs internet access and may take time.
+![GhostHunt workflow: EMSCAD, TF-IDF and 20 features, XGBoost, review output](assets/readme/ghosthunt-workflow.svg)
+
+The pipeline cleans posting text, extracts 20 interpretable fields, applies TF-IDF to combined text, and trains a stratified XGBoost classifier. A behavior-only classifier supplies a more readable feature-explanation path; SHAP is optional. The offline sample demo is rule-based and does not produce a trained-model probability.
+
+## Technology stack
+
+Python, pandas, scikit-learn (TF-IDF and pipelines), XGBoost, optional SHAP, Matplotlib, and Gradio; the Pages experience uses HTML, CSS, and vanilla JavaScript.
+
+## Results and evaluation
+
+The EMSCAD run used **17,880 rows**, a stratified 14,304/3,576 split, and a prevalence-adjusted positive-class weight. The combined model reached ROC-AUC **0.986** and average precision **0.871**. The behavior-only model reached ROC-AUC **0.971** and average precision **0.761**. These figures describe the historical corpus split, not today's job market.
+
+![GhostHunt held-out ROC curve](assets/plots/ghosthunt-roc.png)
 
 ## Run locally
 
@@ -22,23 +30,20 @@ The UI downloads EMSCAD from the upstream source at app startup and fits the cla
 python -m venv .venv
 # Activate the environment, then:
 python -m pip install -r requirements.txt
-python -m src.demo                 # offline rule-based example; no classifier score
-python -m src.train_emscad         # download source CSV and reproduce training metrics
-python -m src.app                  # download/train for the interactive app
+python -m src.demo                 # offline evidence preview only
+python -m src.train_emscad         # fetch source data and reproduce model metrics
+python -m src.app                  # train/load data for the Gradio review UI
 python -m pytest -q
 ```
 
-## Notebook
+The app downloads the historical EMSCAD CSV at startup and fits a model in memory. First launch requires network access and can take time. The interface accepts a posting or structured fields; it does not contact a job-board API.
 
-- Walkthrough: [`notebooks/demo.ipynb`](notebooks/demo.ipynb)
-- Authored full reference notebook: [open in Google Colab](https://colab.research.google.com/github/Aayushx9/GhostHunt-Jobs/blob/main/notebooks/original-GhostHunt---Fake-Job-Detector.ipynb)
+## Notebook, data, and credits
 
-Colab can run the notebook pipeline; the Gradio tunnel is temporary to the active session.
+- [Project walkthrough](notebooks/demo.ipynb) · [Open in Colab](https://colab.research.google.com/github/Aayushx9/GhostHunt-Jobs/blob/main/notebooks/demo.ipynb)
+- [Authored source notebook](notebooks/original-GhostHunt---Fake-Job-Detector.ipynb)
+- EMSCAD source and licensing notes: [`data/DATASET-SOURCE.md`](data/DATASET-SOURCE.md). The source corpus is third-party and is not bundled; review its upstream terms before redistributing it.
 
-## Results and evaluation
+## Limitations and license
 
-The reproduced EMSCAD run used **17,880 rows** with a stratified 14,304/3,576 split, 20 behavioral signals, a 300-term TF-IDF vocabulary, and `scale_pos_weight=19.64`. The combined model achieved ROC-AUC **0.986** and average precision **0.871**; the behavior-only model achieved ROC-AUC **0.971** and average precision **0.761**. These are results for this historical dataset split, not current-market guarantees.
-
-## Data, limitations, credits, and license
-
-EMSCAD is historically collected and imbalanced; scam patterns change. Predictions are screening cues, never fraud findings. The dataset source is the [Erfaniaa/fake-job-posting-detection repository](https://github.com/Erfaniaa/fake-job-posting-detection), identified upstream as GPL-3.0; review upstream dataset terms before redistribution. Source notes are in [`data/DATASET-SOURCE.md`](data/DATASET-SOURCE.md). The project credits Aayush Bharadwaj and retains the repository's MIT code license. GitHub Pages presents static saved results only.
+EMSCAD is historical and imbalanced; scam patterns change. A model score does not establish deception. The project credits Aayush Bharadwaj and preserves the repository's MIT code license. GitHub Pages displays static artifacts only.
