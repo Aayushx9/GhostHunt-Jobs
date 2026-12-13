@@ -1,28 +1,44 @@
-# GhostHunt · Fake job posting review
+# GhostHunt — Job Posting Review
 
-GhostHunt combines TF-IDF features from job-posting text with the original project's 20 behavioral/structural signals and an XGBoost classifier. A second behavioral-only model preserves the source project's readable explanation path. The bundled sample interaction is explicitly a rule-based preview; only `train_emscad.py` loads a fitted classifier.
+> **Project website: [GhostHunt on GitHub Pages](https://aayushx9.github.io/GhostHunt-Jobs/)** — verified live (HTTP 200; title matched on 2026-12-12).  
+> Repository: [Aayushx9/GhostHunt-Jobs](https://github.com/Aayushx9/GhostHunt-Jobs)
 
-**Project site:** `docs/index.html` (not published yet) · **Existing repository:** [Aayushx9/GhostHunt-Jobs](https://github.com/Aayushx9/GhostHunt-Jobs) · **Colab:** pending update of the existing repository; see `notebooks/demo.ipynb`.
+GhostHunt combines job-posting text features with 20 behavioral and structural signals, then fits an XGBoost classifier to flag postings for human review. It addresses the challenge of triaging suspicious job listings while making the evidence and model scope visible.
 
-![Held-out EMSCAD ROC curve](assets/plots/ghosthunt-roc.png)
+![GhostHunt Gradio app after scoring a custom job-posting input](assets/screenshots/interactive-demo.png)
 
-## Run
+## Features and workflow
+
+- Text normalization and TF-IDF representation of posting content.
+- Structural signals for salary, company profile, logo, screening questions, work arrangement, and other posting fields.
+- Combined and behavior-only XGBoost paths, holdout evaluation, rule-based review cues, and optional SHAP explanation for behavioral features.
+- Gradio UI for pasted postings or structured fields, with model probability and supporting signals.
+
+The UI downloads EMSCAD from the upstream source at app startup and fits the classifier in memory. No external dataset or model file is needed in the repository; first launch needs internet access and may take time.
+
+## Run locally
 
 ```bash
+python -m venv .venv
+# Activate the environment, then:
 python -m pip install -r requirements.txt
-python -m src.demo                 # offline rule-based preview, no fraud prediction
-python -m src.train_emscad         # downloads the public EMSCAD CSV to a temporary file and trains
+python -m src.demo                 # offline rule-based example; no classifier score
+python -m src.train_emscad         # download source CSV and reproduce training metrics
+python -m src.app                  # download/train for the interactive app
 python -m pytest -q
 ```
 
-The full training file is not bundled. Its source is the dataset URL used by the original notebook, hosted in [Erfaniaa/fake-job-posting-detection](https://github.com/Erfaniaa/fake-job-posting-detection). The upstream repository is marked GPL-3.0; the corpus is third-party material and is not assumed to have the same license as this code. Review the upstream terms before redistributing it. Dataset scope and class imbalance are described in `data/DATASET-SOURCE.md`.
+## Notebook
 
-## Reproduced holdout
+- Walkthrough: [`notebooks/demo.ipynb`](notebooks/demo.ipynb)
+- Authored full reference notebook: [open in Google Colab](https://colab.research.google.com/github/Aayushx9/GhostHunt-Jobs/blob/main/notebooks/original-GhostHunt---Fake-Job-Detector.ipynb)
 
-The current local run used 17,880 rows, a stratified 14,304/3,576 split, 20 behavioral signals plus a 300-term TF-IDF vocabulary, and `scale_pos_weight=19.64`. It produced ROC-AUC **0.986** and average precision **0.871** for the combined model; the behavioral-only model produced ROC-AUC **0.971** and average precision **0.761**. These are reproduced on this corpus split, not guarantees on current job-market fraud. See the confusion matrix, ROC, precision–recall, and feature-importance outputs under `assets/plots/`.
+Colab can run the notebook pipeline; the Gradio tunnel is temporary to the active session.
 
-## Limitations and credits
+## Results and evaluation
 
-EMSCAD is historically collected and strongly imbalanced; posting patterns and scam tactics change. Predictions are screening cues for human review, never a fraud finding. SHAP contribution code is provided for the behavioral-only model when `shap` is installed. The original authored notebook and its saved figures remain preserved. The existing project identifies Aayush Bharadwaj as author and carries an MIT license; that license is included.
+The reproduced EMSCAD run used **17,880 rows** with a stratified 14,304/3,576 split, 20 behavioral signals, a 300-term TF-IDF vocabulary, and `scale_pos_weight=19.64`. The combined model achieved ROC-AUC **0.986** and average precision **0.871**; the behavior-only model achieved ROC-AUC **0.971** and average precision **0.761**. These are results for this historical dataset split, not current-market guarantees.
 
-Static GitHub Pages presents saved Python results; it does not serve a live classifier. See [`DEPLOYMENT.md`](DEPLOYMENT.md).
+## Data, limitations, credits, and license
+
+EMSCAD is historically collected and imbalanced; scam patterns change. Predictions are screening cues, never fraud findings. The dataset source is the [Erfaniaa/fake-job-posting-detection repository](https://github.com/Erfaniaa/fake-job-posting-detection), identified upstream as GPL-3.0; review upstream dataset terms before redistribution. Source notes are in [`data/DATASET-SOURCE.md`](data/DATASET-SOURCE.md). The project credits Aayush Bharadwaj and retains the repository's MIT code license. GitHub Pages presents static saved results only.
